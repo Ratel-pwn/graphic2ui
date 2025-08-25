@@ -1,0 +1,42 @@
+{
+  "name": "graphic2ui",
+  "version": "1.0.0",
+  "description": "平面设计师转UI设计学习平台",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run server:dev\" \"npm run client:dev\"",
+    "server:dev": "cd server && npm run dev",
+    "client:dev": "cd client && npm run dev",
+    "build": "cd client && npm run build",
+    "start": "cd server && npm start",
+    "serve": "cd server && npm run serve",
+    "build:serve": "npm run build && npm run serve",
+    "install:all": "npm install && cd server && npm install && cd ../client && npm install",
+    "clean": "rm -rf node_modules server/node_modules client/node_modules client/dist"
+  },
+  "keywords": [
+    "ui-design",
+    "graphic-design",
+    "design-education",
+    "figma",
+    "design-system",
+    "user-experience"
+  ],
+  "author": "Graphic2UI Team",
+  "license": "MIT",
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/graphic2ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/graphic2ui/issues"
+  },
+  "homepage": "https://github.com/your-username/graphic2ui#readme"
+}

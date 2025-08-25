@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>移动端最终版本测试</title>
+    <style>
+        :root {
+            --surface-primary: #ffffff;
+            --surface-secondary: #f8fafc;
+            --surface-tertiary: #e2e8f0;
+            --border-primary: #e2e8f0;
+            --border-secondary: #cbd5e1;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --brand-400: #8b5cf6;
+            --brand-500: #7c3aed;
+            --gradient-text: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-8: 2rem;
+            --radius-lg: 0.5rem;
+            --shadow-dark-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-dark-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --duration-200: 200ms;
+            --duration-300: 300ms;
+            --ease-out: cubic-bezier(0, 0, 0.2, 1);
+            --ease-back-out: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --backdrop-blur-base: blur(8px);
+            --z-40: 40;
+            --z-50: 50;
+            --text-sm: 0.875rem;
+            --text-lg: 1.125rem;
+            --text-xl: 1.25rem;
+            --font-medium: 500;
+            --font-semibold: 600;
+            --font-bold: 700;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--surface-secondary);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* 滚动禁用样式 */
+        .scroll-disabled {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* 移动端专用导航栏 */
+        .mobile-docs-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--surface-primary);
+            border-bottom: 1px solid var(--border-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-4);
+            z-index: var(--z-50);
+            box-shadow: var(--shadow-dark-sm);
+            backdrop-filter: var(--backdrop-blur-base);
+            transition: all var(--duration-200) var(--ease-out);
+        }
+
+        .mobile-docs-nav.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        .mobile-nav-logo {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: none;
+        }
+
+        .logo-text {
+            font-size: var(--text-lg);
+            font-weight: var(--font-bold);
+            background: var(--gradient-text);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .mobile-nav-btn {
+            background: transparent;
+            border: 1px solid var(--border-secondary);
+            color: var(--text-primary);
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-lg);
+            cursor: pointer;
+            font-size: var(--text-sm);
+            font-weight: var(--font-medium);
+            transition: all var(--duration-200) var(--ease-out);
+            min-width: 60px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-nav-btn:hover {
+            background: var(--surface-secondary);
+            border-color: var(--brand-500);
+            color: var(--brand-500);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-dark-sm);
+        }
+
+        .mobile-nav-btn:active {
+            transform: translateY(0);
+            transition-duration: var(--duration-200);
+        }
+
+        .mobile-nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        /* 文档内容 */
+        .docs-content {
+            padding: var(--space-8) var(--space-4);
+            padding-top: 80px;
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .content-text {
+            line-height: 1.7;
+        }
+
+        .content-text h1 {
+            font-size: 2rem;
+            margin-bottom: var(--space-4);
+            color: var(--brand-500);
+        }
+
+        .content-text h2 {
+            font-size: 1.5rem;
+            margin: var(--space-8) 0 var(--space-4);
+            color: var(--text-primary);
+        }
+
+        .content-text p {
+            margin-bottom: var(--space-4);
+            color: var(--text-secondary);
+        }
+
+        .content-text ul {
+            margin: var(--space-4) 0;
+            padding-left: var(--space-4);
+        }
+
+        .content-text li {
+            margin-bottom: var(--space-2);
+        }
+
+        .highlight-box {
+            background: linear-gradient(135deg, var(--brand-500), var(--brand-400));
+            color: white;
+            padding: var(--space-4);
+            border-radius: var(--radius-lg);
+            margin: var(--space-4) 0;
+            text-align: center;
+        }
+
+        /* 抽屉样式 */
+        .backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: var(--backdrop-blur-base);
+            z-index: var(--z-40);
+            opacity: 0;
+            transition: opacity var(--duration-300) var(--ease-out);
+            pointer-events: none;
+        }
+
+        .backdrop.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            width: 85%;
+            max-width: 350px;
+            background: var(--surface-primary);
+            border: 1px solid var(--border-primary);
+            z-index: var(--z-50);
+            transform: translateX(-100%);
+            transition: transform var(--duration-300) var(--ease-back-out);
+            box-shadow: var(--shadow-dark-xl);
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-right {
+            right: 0;
+            left: auto;
+            transform: translateX(100%);
+            border-right: 1px solid var(--border-primary);
+            border-left: 1px solid var(--border-primary);
+        }
+
+        .drawer-right.open {
+            transform: translateX(0);
+        }
+
+        .drawer-left {
+            left: 0;
+            right: auto;
+            transform: translateX(-100%);
+        }
+
+        .drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-4);
+            border-bottom: 1px solid var(--border-primary);
+            background: var(--surface-secondary);
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .drawer-title {
+            font-size: var(--text-lg);
+            font-weight: var(--font-semibold);
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .drawer-close {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: var(--text-xl);
+            cursor: pointer;
+            padding: var(--space-2);
+            border-radius: var(--radius-lg);
+            transition: all var(--duration-200) var(--ease-out);
+            min-width: 40px;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .drawer-close:hover {
+            background: var(--surface-tertiary);
+            color: var(--text-primary);
+            transform: scale(1.1);
+        }
+
+        .drawer-content {
+            padding: var(--space-4);
+            height: calc(100% - 80px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border-secondary) transparent;
+        }
+
+        .drawer-content::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .drawer-content::-webkit-scrollbar-track {
+            background: transparent;
+            border-radius: 4px;
+        }
+
+        .drawer-content::-webkit-scrollbar-thumb {
+            background: var(--border-secondary);
+            border-radius: 4px;
+            transition: all var(--duration-200) var(--ease-out);
+        }
+
+        .drawer-content::-webkit-scrollbar-thumb:hover {
+            background: var(--brand-400);
+            box-shadow: 0 0 8px rgba(139, 92, 246, 0.3);
+        }
+
+        .drawer-item {
+            padding: var(--space-3) 0;
+            border-bottom: 1px solid var(--border-primary);
+            cursor: pointer;
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            transition: color var(--duration-300) var(--ease-out);
+        }
+
+        .drawer-item:hover {
+            color: var(--brand-500);
+        }
+
+        .status-box {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            background: var(--brand-500);
+            color: white;
+            padding: var(--space-3);
+            border-radius: var(--radius-lg);
+            font-size: 0.875rem;
+            z-index: 100;
+            max-width: 200px;
+            text-align: center;
+            box-shadow: var(--shadow-dark-sm);
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 状态指示器 -->
+    <div class="status-box" id="statusBox">移动端最终版本</div>
+
+    <!-- 移动端专用导航栏 -->
+    <div class="mobile-docs-nav" id="mobileNav">
+        <button class="mobile-nav-btn" id="leftBtn" onclick="openLeftDrawer()">目录</button>
+        <div class="mobile-nav-logo">
+            <span class="logo-text">Graphic2UI</span>
+        </div>
+        <button class="mobile-nav-btn" id="rightBtn" onclick="openRightDrawer()">大纲</button>
+    </div>
+
+    <!-- 文档内容 -->
+    <div class="docs-content">
+        <div class="content-text">
+            <h1>📱 移动端最终版本</h1>
+
+            <div class="highlight-box">
+                <p><strong>✅ 所有需求已实现</strong></p>
+                <p>🏷️ 使用项目原有Logo: Graphic2UI</p>
+                <p>🚫 侧栏打开时禁用所有其他功能</p>
+                <p>📐 统一侧栏样式，都遮住导航栏</p>
+            </div>
+
+            <h2>🎯 实现的改进</h2>
+            <p>根据你的要求，我们完成了以下改进：</p>
+            <ul>
+                <li><strong>使用原有Logo</strong>：中间显示"Graphic2UI"而不是自造的logo</li>
+                <li><strong>完全功能禁用</strong>：侧栏打开时，导航栏按钮和logo都被禁用</li>
+                <li><strong>统一侧栏样式</strong>：左侧目录抽屉现在和右侧大纲抽屉一样遮住导航栏</li>
+                <li><strong>一致的交互</strong>：两个抽屉的头部、内容区域、滚动条都保持一致</li>
+            </ul>
+
+            <h2>📖 测试说明</h2>
+            <p>1. <strong>点击"目录"按钮</strong>：左侧抽屉滑出，导航栏被禁用</p>
+            <p>2. <strong>点击"大纲"按钮</strong>：右侧抽屉滑出，导航栏被禁用</p>
+            <p>3. <strong>抽屉打开时</strong>：</p>
+            <ul>
+                <li>导航栏变灰并禁用所有交互</li>
+                <li>页面滚动被禁用</li>
+                <li>Logo无法点击</li>
+                <li>另一个按钮无法点击</li>
+            </ul>
+            <p>4. <strong>关闭抽屉</strong>：所有功能恢复正常</p>
+
+            <h2>🎨 设计统一性</h2>
+            <p>现在两个抽屉完全一致：</p>
+            <ul>
+                <li><strong>z-index</strong>：都是50，遮住导航栏</li>
+                <li><strong>头部样式</strong>：相同的背景、边框、按钮样式</li>
+                <li><strong>内容区域</strong>：相同的内边距、高度计算</li>
+                <li><strong>滚动条</strong>：统一的自定义滚动条样式</li>
+                <li><strong>动画效果</strong>：相同的滑入滑出动画</li>
+            </ul>
+
+            <h2>🔧 技术细节</h2>
+            <ul>
+                <li><strong>Logo获取</strong>：从App.jsx中获取原有的"Graphic2UI"</li>
+                <li><strong>禁用逻辑</strong>：通过disabled属性和CSS类控制</li>
+                <li><strong>z-index统一</strong>：左侧抽屉从z-40改为z-50</li>
+                <li><strong>样式统一</strong>：使用相同的头部和内容结构</li>
+            </ul>
+
+            <div
+                style="height: 50vh; display: flex; align-items: center; justify-content: center; background: var(--surface-primary); border-radius: var(--radius-lg); margin: var(--space-8) 0;">
+                <p style="color: var(--text-secondary); text-align: center;">
+                    测试完成 ✅<br>
+                    点击"目录"或"大纲"测试功能<br>
+                    观察导航栏禁用效果
+                </p>
+            </div>
+
+            <h2>✨ 用户体验</h2>
+            <p>最终版本提供了：</p>
+            <ul>
+                <li><strong>品牌一致性</strong>：使用项目原有的Logo</li>
+                <li><strong>交互专注性</strong>：侧栏打开时完全禁用其他功能</li>
+                <li><strong>视觉统一性</strong>：两个抽屉样式完全一致</li>
+                <li><strong>操作清晰性</strong>：明确的禁用状态反馈</li>
+            </ul>
+
+            <div
+                style="height: 100vh; display: flex; align-items: center; justify-content: center; color: var(--text-secondary);">
+                <p>所有需求已完美实现 🎉</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 背景遮罩 -->
+    <div class="backdrop" id="backdrop" onclick="closeDrawers()"></div>
+
+    <!-- 左侧抽屉 - 文档目录 -->
+    <div class="drawer drawer-left" id="leftDrawer">
+        <div class="drawer-header">
+            <h3 class="drawer-title">文档目录</h3>
+            <button class="drawer-close" onclick="closeLeftDrawer()">✕</button>
+        </div>
+        <div class="drawer-content">
+            <div class="drawer-item">📁 快速开始</div>
+            <div class="drawer-item">📄 安装指南</div>
+            <div class="drawer-item">📄 基础配置</div>
+            <div class="drawer-item">📁 核心概念</div>
+            <div class="drawer-item">📄 组件系统</div>
+            <div class="drawer-item">📄 状态管理</div>
+            <div class="drawer-item">📄 路由配置</div>
+            <div class="drawer-item">📁 高级功能</div>
+            <div class="drawer-item">📄 性能优化</div>
+            <div class="drawer-item">📄 部署指南</div>
+            <div class="drawer-item">📄 故障排除</div>
+            <div class="drawer-item">📁 API 参考</div>
+            <div class="drawer-item">📄 组件 API</div>
+            <div class="drawer-item">📄 工具函数</div>
+        </div>
+    </div>
+
+    <!-- 右侧抽屉 - 文档大纲 -->
+    <div class="drawer drawer-right" id="rightDrawer">
+        <div class="drawer-header">
+            <h3 class="drawer-title">文档大纲</h3>
+            <button class="drawer-close" onclick="closeRightDrawer()">✕</button>
+        </div>
+        <div class="drawer-content">
+            <div class="drawer-item">📱 移动端最终版本</div>
+            <div class="drawer-item">🎯 实现的改进</div>
+            <div class="drawer-item">📖 测试说明</div>
+            <div class="drawer-item">🎨 设计统一性</div>
+            <div class="drawer-item">🔧 技术细节</div>
+            <div class="drawer-item">✨ 用户体验</div>
+        </div>
+    </div>
+
+    <script>
+        const statusBox = document.getElementById('statusBox');
+        const mobileNav = document.getElementById('mobileNav');
+        const leftBtn = document.getElementById('leftBtn');
+        const rightBtn = document.getElementById('rightBtn');
+        const backdrop = document.getElementById('backdrop');
+        const leftDrawer = document.getElementById('leftDrawer');
+        const rightDrawer = document.getElementById('rightDrawer');
+
+        // 抽屉控制函数
+        function openLeftDrawer() {
+            leftDrawer.classList.add('open');
+            backdrop.classList.add('visible');
+            document.body.classList.add('scroll-disabled');
+
+            // 禁用导航栏
+            mobileNav.classList.add('disabled');
+            leftBtn.disabled = true;
+            rightBtn.disabled = true;
+
+            statusBox.textContent = '📚 目录抽屉已打开，所有功能已禁用';
+        }
+
+        function closeLeftDrawer() {
+            leftDrawer.classList.remove('open');
+            backdrop.classList.remove('visible');
+            document.body.classList.remove('scroll-disabled');
+
+            // 恢复导航栏
+            mobileNav.classList.remove('disabled');
+            leftBtn.disabled = false;
+            rightBtn.disabled = false;
+
+            statusBox.textContent = '📚 目录抽屉已关闭，功能已恢复';
+        }
+
+        function openRightDrawer() {
+            rightDrawer.classList.add('open');
+            backdrop.classList.add('visible');
+            document.body.classList.add('scroll-disabled');
+
+            // 禁用导航栏
+            mobileNav.classList.add('disabled');
+            leftBtn.disabled = true;
+            rightBtn.disabled = true;
+
+            statusBox.textContent = '📋 大纲抽屉已打开，所有功能已禁用';
+        }
+
+        function closeRightDrawer() {
+            rightDrawer.classList.remove('open');
+            backdrop.classList.remove('visible');
+            document.body.classList.remove('scroll-disabled');
+
+            // 恢复导航栏
+            mobileNav.classList.remove('disabled');
+            leftBtn.disabled = false;
+            rightBtn.disabled = false;
+
+            statusBox.textContent = '📋 大纲抽屉已关闭，功能已恢复';
+        }
+
+        function closeDrawers() {
+            leftDrawer.classList.remove('open');
+            rightDrawer.classList.remove('open');
+            backdrop.classList.remove('visible');
+            document.body.classList.remove('scroll-disabled');
+
+            // 恢复导航栏
+            mobileNav.classList.remove('disabled');
+            leftBtn.disabled = false;
+            rightBtn.disabled = false;
+
+            statusBox.textContent = '所有抽屉已关闭，功能已恢复';
+        }
+
+        // 初始化提示
+        setTimeout(() => {
+            statusBox.textContent = '点击"目录"或"大纲"测试最终版本';
+        }, 3000);
+    </script>
+</body>
+
+</html>
