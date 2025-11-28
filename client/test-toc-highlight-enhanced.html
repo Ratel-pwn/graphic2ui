@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>增强版TOC高亮测试</title>
+  <style>
+    :root {
+      /* 设计令牌 - 基于设计规格 */
+      --brand-50: #f5f3ff;
+      --brand-100: #ede9fe;
+      --brand-200: #ddd6fe;
+      --brand-300: #c4b5fd;
+      --brand-400: #a78bfa;
+      --brand-500: #8b5cf6;
+      --brand-600: #7c3aed;
+      --brand-700: #6d28d9;
+      --brand-800: #5b21b6;
+      --brand-900: #4c1d95;
+
+      --neutral-50: #fafafa;
+      --neutral-100: #f5f5f5;
+      --neutral-200: #e5e5e5;
+      --neutral-300: #d4d4d4;
+      --neutral-400: #a3a3a3;
+      --neutral-500: #737373;
+      --neutral-600: #525252;
+      --neutral-700: #404040;
+      --neutral-800: #262626;
+      --neutral-900: #171717;
+      --neutral-950: #0a0a0a;
+
+      /* 深色主题映射 */
+      --bg-primary: #0a0a0a;
+      --bg-secondary: #171717;
+      --surface-primary: #171717;
+      --surface-secondary: #262626;
+      --surface-tertiary: #404040;
+      --text-primary: #f5f5f5;
+      --text-secondary: #d4d4d4;
+      --text-tertiary: #a3a3a3;
+      --border-primary: #404040;
+      --border-secondary: #525252;
+
+      /* 间距系统 */
+      --space-1: 0.25rem;
+      --space-1-5: 0.375rem;
+      --space-2: 0.5rem;
+      --space-3: 0.75rem;
+      --space-4: 1rem;
+      --space-6: 1.5rem;
+      --space-8: 2rem;
+      --space-12: 3rem;
+      --space-16: 4rem;
+
+      /* 字体系统 */
+      --text-xs: 0.75rem;
+      --text-sm: 0.875rem;
+      --text-base: 1rem;
+      --text-lg: 1.125rem;
+      --text-xl: 1.25rem;
+      --text-2xl: 1.5rem;
+      --text-3xl: 1.875rem;
+      --text-4xl: 2.25rem;
+
+      --font-normal: 400;
+      --font-medium: 500;
+      --font-semibold: 600;
+      --font-bold: 700;
+
+      --leading-snug: 1.375;
+      --leading-normal: 1.5;
+      --leading-relaxed: 1.625;
+
+      /* 圆角系统 */
+      --radius-base: 0.375rem;
+      --radius-lg: 0.5rem;
+      --radius-xl: 0.75rem;
+
+      /* 动效系统 */
+      --duration-200: 200ms;
+      --duration-300: 300ms;
+      --ease-out: cubic-bezier(0, 0, 0.2, 1);
+      --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: var(--leading-normal);
+    }
+
+    .docs-grid {
+      display: grid;
+      grid-template-columns: 280px 1fr 280px;
+      height: 100vh;
+      gap: var(--space-4);
+      padding: var(--space-4);
+    }
+
+    .docs-nav,
+    .docs-toc {
+      background: var(--surface-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-xl);
+      padding: var(--space-6);
+      overflow-y: auto;
+    }
+
+    .docs-content {
+      background: var(--surface-primary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+    }
+
+    .content-inner {
+      padding: var(--space-8);
+      height: 100%;
+      overflow-y: auto;
+    }
+
+    .section-title {
+      font-size: var(--text-lg);
+      font-weight: var(--font-semibold);
+      margin-bottom: var(--space-6);
+      color: var(--brand-400);
+      border-bottom: 2px solid var(--border-primary);
+      padding-bottom: var(--space-2);
+    }
+
+    /* TOC样式 - 基于实际实现 */
+    .toc-link {
+      display: block;
+      color: var(--text-tertiary);
+      text-decoration: none;
+      padding: var(--space-1-5) 0;
+      font-size: var(--text-sm);
+      line-height: var(--leading-snug);
+      transition: all var(--duration-200) var(--ease-out);
+      border-left: 2px solid transparent;
+      padding-left: var(--space-3);
+      margin-left: calc(-1 * var(--space-3));
+      border-radius: 0 var(--radius-base) var(--radius-base) 0;
+    }
+
+    .toc-link:hover {
+      color: var(--text-primary);
+      background: var(--surface-secondary);
+      border-left-color: var(--border-secondary);
+      transform: translateX(2px);
+    }
+
+    .toc-link.active {
+      color: var(--brand-400);
+      border-left-color: var(--brand-500);
+      background: linear-gradient(90deg, rgba(139, 92, 246, 0.15), rgba(139, 92, 246, 0.05));
+      font-weight: var(--font-semibold);
+      transform: translateX(4px);
+      box-shadow: 0 2px 8px rgba(139, 92, 246, 0.2);
+    }
+
+    .toc-link.active::before {
+      content: '▶';
+      margin-right: var(--space-2);
+      font-size: var(--text-xs);
+      opacity: 0.8;
+      color: var(--brand-500);
+    }
+
+    /* 内容样式 */
+    .content-inner h1,
+    .content-inner h2,
+    .content-inner h3 {
+      margin-top: var(--space-8);
+      margin-bottom: var(--space-4);
+      color: var(--text-primary);
+      scroll-margin-top: var(--space-4);
+    }
+
+    .content-inner h1 {
+      font-size: var(--text-4xl);
+      color: var(--brand-400);
+      border-bottom: 3px solid var(--brand-500);
+      padding-bottom: var(--space-2);
+    }
+
+    .content-inner h2 {
+      font-size: var(--text-2xl);
+      color: var(--brand-500);
+      border-left: 4px solid var(--brand-500);
+      padding-left: var(--space-3);
+    }
+
+    .content-inner h3 {
+      font-size: var(--text-xl);
+      color: var(--text-primary);
+    }
+
+    .content-inner p {
+      margin-bottom: var(--space-4);
+      line-height: var(--leading-relaxed);
+      color: var(--text-secondary);
+    }
+
+    .section {
+      min-height: 80vh;
+      padding: var(--space-4) 0;
+      border-bottom: 1px solid var(--border-primary);
+    }
+
+    .section:last-child {
+      border-bottom: none;
+    }
+
+    .highlight-box {
+      background: linear-gradient(135deg, var(--brand-500), var(--brand-600));
+      color: white;
+      padding: var(--space-6);
+      border-radius: var(--radius-lg);
+      margin: var(--space-6) 0;
+      text-align: center;
+      box-shadow: 0 8px 25px rgba(139, 92, 246, 0.3);
+    }
+
+    .status-indicator {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--brand-500);
+      color: white;
+      padding: var(--space-3) var(--space-4);
+      border-radius: var(--radius-lg);
+      font-size: var(--text-sm);
+      z-index: 100;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+      font-weight: var(--font-medium);
+    }
+
+    .code-block {
+      background: var(--surface-secondary);
+      border: 1px solid var(--border-primary);
+      border-radius: var(--radius-lg);
+      padding: var(--space-4);
+      margin: var(--space-4) 0;
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: var(--text-sm);
+      color: var(--text-secondary);
+      overflow-x: auto;
+    }
+
+    /* 响应式设计 */
+    @media (max-width: 1024px) {
+      .docs-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+      }
+
+      .docs-nav,
+      .docs-toc {
+        display: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="status-indicator" id="statusIndicator">
+    当前高亮: <span id="currentHeading">无</span>
+  </div>
+
+  <div class="docs-grid">
+    <aside class="docs-nav">
+      <h3 class="section-title">📚 文档目录</h3>
+      <div class="nav-content">
+        <div style="color: var(--text-tertiary); font-size: var(--text-sm);">
+          模拟文档导航...
+        </div>
+      </div>
+    </aside>
+
+    <article class="docs-content">
+      <div class="content-inner" id="contentInner">
+        <div class="section">
+          <h1 id="introduction">🚀 项目介绍</h1>
+          <p>欢迎使用Graphic2UI平台！这是一个专为平面设计师转型UI设计而打造的学习平台。</p>
+          <p>本平台经过全面的美术重构，采用现代化的设计系统和视觉语言，为用户提供专业且愉悦的学习体验。</p>
+          <div class="highlight-box">
+            <p><strong>✨ 增强版TOC高亮功能</strong></p>
+            <p>滚动页面时，右侧大纲会智能高亮显示当前所在的章节，并提供丰富的视觉反馈</p>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 id="design-system">🎨 设计系统</h2>
+          <p>我们建立了完整的设计系统，包含色彩、字体、间距和动效规范。</p>
+
+          <h3 id="color-system">🌈 色彩系统</h3>
+          <p>采用精心设计的紫色系作为主品牌色，配合丰富的中性色和语义色彩：</p>
+          <div class="code-block">
+            --brand-500: #8b5cf6; // 主品牌色
+            --brand-400: #a78bfa; // 高亮色
+            --brand-600: #7c3aed; // 深色变体
+          </div>
+
+          <h3 id="typography">📝 字体系统</h3>
+          <p>建立了完整的字体层级和权重系统，确保信息的清晰传达。</p>
+          <div class="code-block">
+            --text-xs: 0.75rem; // 12px
+            --text-sm: 0.875rem; // 14px
+            --text-base: 1rem; // 16px
+            --text-lg: 1.125rem; // 18px
+          </div>
+        </div>
+
+        <div class="section">
+          <h2 id="components">🧩 组件系统</h2>
+          <p>重构了所有核心组件，提供一致的视觉体验和交互反馈。</p>
+
+          <h3 id="buttons">🔘 按钮组件</h3>
+          <p>实现了多种尺寸和样式变体的按钮系统：</p>
+          <ul>
+            <li>主要按钮：渐变背景 + 阴影效果</li>
+            <li>次要按钮：边框样式 + 悬停反馈</li>
+            <li>幽灵按钮：透明背景 + 文字样式</li>
+          </ul>
+
+          <h3 id="cards">📄 卡片组件</h3>
+          <p>设计了现代化的卡片样式，包含悬停动画和状态变化。</p>
+          <div class="code-block">
+            .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            }
+          </div>
+        </div>
+
+        <div class="section">
+          <h1 id="interactions">⚡ 交互体验</h1>
+          <p>增强了所有交互元素的视觉反馈和动画效果。</p>
+
+          <h2 id="animations">🎬 动画系统</h2>
+          <p>建立了统一的动效系统，包含缓动函数和时长规范。</p>
+
+          <h3 id="micro-interactions">🔄 微交互</h3>
+          <p>为按钮、链接和表单元素添加了精致的微交互效果：</p>
+          <ul>
+            <li>悬停状态：平滑的颜色和位移变化</li>
+            <li>点击反馈：缩放和阴影效果</li>
+            <li>焦点状态：清晰的轮廓指示</li>
+          </ul>
+
+          <h3 id="page-transitions">📱 页面过渡</h3>
+          <p>实现了流畅的页面切换动画，提升导航体验。</p>
+        </div>
+
+        <div class="section">
+          <h2 id="toc-features">📋 TOC高亮功能</h2>
+          <p>实现了智能的目录高亮系统，具有以下特性：</p>
+
+          <h3 id="scroll-detection">🔍 滚动检测</h3>
+          <p>使用视口30%位置作为检测阈值，精确识别当前可见标题。</p>
+          <div class="code-block">
+            const threshold = viewportHeight * 0.3;
+            const distance = Math.abs(rect.top - threshold);
+          </div>
+
+          <h3 id="visual-feedback">✨ 视觉反馈</h3>
+          <p>高亮状态包含多种视觉元素：</p>
+          <ul>
+            <li>渐变背景：从深到浅的品牌色渐变</li>
+            <li>箭头指示：▶ 符号标识当前位置</li>
+            <li>位移动画：向右平移4px增强识别度</li>
+            <li>阴影效果：柔和的品牌色阴影</li>
+          </ul>
+        </div>
+
+        <div class="section">
+          <h1 id="responsive">📱 响应式设计</h1>
+          <p>确保在所有设备上都有优秀的视觉表现。</p>
+
+          <h2 id="mobile-optimization">📲 移动端优化</h2>
+          <p>针对移动端进行了专门的优化：</p>
+          <ul>
+            <li>触摸友好的交互目标</li>
+            <li>抽屉式导航设计</li>
+            <li>优化的字体大小和间距</li>
+          </ul>
+
+          <h3 id="touch-targets">👆 触摸目标</h3>
+          <p>所有交互元素都满足44px的最小触摸目标要求。</p>
+        </div>
+
+        <div class="section">
+          <h2 id="performance">⚡ 性能优化</h2>
+          <p>在视觉增强的同时保持优秀的性能表现。</p>
+
+          <h3 id="css-optimization">🎯 CSS优化</h3>
+          <p>使用现代CSS技术提升渲染性能：</p>
+          <ul>
+            <li>CSS变量系统减少重复代码</li>
+            <li>硬件加速的transform动画</li>
+            <li>优化的选择器和层叠规则</li>
+          </ul>
+
+          <div class="highlight-box">
+            <p><strong>🎉 测试完成</strong></p>
+            <p>恭喜！您已经体验了完整的TOC高亮功能。注意观察右侧大纲的实时高亮变化！</p>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <aside class="docs-toc">
+      <h3 class="section-title">📖 文档大纲</h3>
+      <div class="toc-content" id="tocContainer">
+        <a href="#introduction" class="toc-link" data-target="introduction">🚀 项目介绍</a>
+        <a href="#design-system" class="toc-link" data-target="design-system" style="padding-left: 12px;">🎨 设计系统</a>
+        <a href="#color-system" class="toc-link" data-target="color-system" style="padding-left: 24px;">🌈 色彩系统</a>
+        <a href="#typography" class="toc-link" data-target="typography" style="padding-left: 24px;">📝 字体系统</a>
+        <a href="#components" class="toc-link" data-target="components" style="padding-left: 12px;">🧩 组件系统</a>
+        <a href="#buttons" class="toc-link" data-target="buttons" style="padding-left: 24px;">🔘 按钮组件</a>
+        <a href="#cards" class="toc-link" data-target="cards" style="padding-left: 24px;">📄 卡片组件</a>
+        <a href="#interactions" class="toc-link" data-target="interactions">⚡ 交互体验</a>
+        <a href="#animations" class="toc-link" data-target="animations" style="padding-left: 12px;">🎬 动画系统</a>
+        <a href="#micro-interactions" class="toc-link" data-target="micro-interactions" style="padding-left: 24px;">🔄
+          微交互</a>
+        <a href="#page-transitions" class="toc-link" data-target="page-transitions" style="padding-left: 24px;">📱
+          页面过渡</a>
+        <a href="#toc-features" class="toc-link" data-target="toc-features" style="padding-left: 12px;">📋 TOC高亮功能</a>
+        <a href="#scroll-detection" class="toc-link" data-target="scroll-detection" style="padding-left: 24px;">🔍
+          滚动检测</a>
+        <a href="#visual-feedback" class="toc-link" data-target="visual-feedback" style="padding-left: 24px;">✨ 视觉反馈</a>
+        <a href="#responsive" class="toc-link" data-target="responsive">📱 响应式设计</a>
+        <a href="#mobile-optimization" class="toc-link" data-target="mobile-optimization" style="padding-left: 12px;">📲
+          移动端优化</a>
+        <a href="#touch-targets" class="toc-link" data-target="touch-targets" style="padding-left: 24px;">👆 触摸目标</a>
+        <a href="#performance" class="toc-link" data-target="performance" style="padding-left: 12px;">⚡ 性能优化</a>
+        <a href="#css-optimization" class="toc-link" data-target="css-optimization" style="padding-left: 24px;">🎯
+          CSS优化</a>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    let activeHeadingId = '';
+    const statusIndicator = document.getElementById('statusIndicator');
+    const currentHeadingSpan = document.getElementById('currentHeading');
+    const contentInner = document.getElementById('contentInner');
+    const tocLinks = document.querySelectorAll('.toc-link');
+
+    // 更新活动标题 - 基于实际实现的算法
+    function updateActiveHeading() {
+      const headingElements = document.querySelectorAll('.content-inner h1, .content-inner h2, .content-inner h3');
+      if (headingElements.length === 0) return;
+
+      const scrollTop = contentInner.scrollTop;
+      const viewportHeight = window.innerHeight;
+      const threshold = viewportHeight * 0.3; // 30% of viewport height
+
+      let activeId = '';
+      let closestDistance = Infinity;
+
+      headingElements.forEach(heading => {
+        const rect = heading.getBoundingClientRect();
+        const distance = Math.abs(rect.top - threshold);
+
+        // 如果标题在视口上方30%的位置附近，且距离最近
+        if (rect.top <= threshold + 50 && distance < closestDistance) {
+          closestDistance = distance;
+          activeId = heading.id;
+        }
+      });
+
+      if (activeId && activeId !== activeHeadingId) {
+        activeHeadingId = activeId;
+        updateTOCHighlight(activeId);
+
+        // 更新状态指示器
+        const activeHeading = document.getElementById(activeId);
+        if (activeHeading) {
+          currentHeadingSpan.textContent = activeHeading.textContent;
+        }
+      }
+    }
+
+    // 更新TOC高亮 - 基于实际实现
+    function updateTOCHighlight(activeId) {
+      tocLinks.forEach(link => {
+        const target = link.getAttribute('data-target');
+        if (target === activeId) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+    }
+
+    // 监听滚动事件 - 基于实际实现
+    contentInner.addEventListener('scroll', () => {
+      updateActiveHeading();
+    }, { passive: true });
+
+    // TOC点击事件 - 基于实际实现
+    tocLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const targetId = link.getAttribute('data-target');
+        const targetElement = document.getElementById(targetId);
+        if (targetElement) {
+          targetElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // 初始检测
+    setTimeout(() => {
+      updateActiveHeading();
+    }, 100);
+
+    // 添加一些演示功能
+    console.log('🎉 增强版TOC高亮功能已加载');
+    console.log('📋 功能特性:');
+    console.log('  • 智能滚动检测');
+    console.log('  • 渐变背景高亮');
+    console.log('  • 箭头指示符');
+    console.log('  • 平滑动画过渡');
+    console.log('  • 阴影视觉效果');
+  </script>
+</body>
+
+</html>

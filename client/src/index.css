@@ -1,0 +1,145 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Modern Clean Theme - Slate based */
+    --background: 210 40% 98%; /* slightly off-white for paper feel */
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 222.2 47.4% 11.2%;
+    --primary-foreground: 210 40% 98%;
+
+    --secondary: 210 40% 96.1%;
+    --secondary-foreground: 222.2 47.4% 11.2%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 210 40% 96.1%;
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 222.2 84% 4.9%;
+
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 222.2 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    --card: 222.2 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 222.2 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 210 40% 98%;
+    --primary-foreground: 222.2 47.4% 11.2%;
+
+    --secondary: 217.2 32.6% 17.5%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217.2 32.6% 17.5%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 217.2 32.6% 17.5%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217.2 32.6% 17.5%;
+    --input: 217.2 32.6% 17.5%;
+    --ring: 212.7 26.8% 83.9%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  /* Enhanced Typography for Markdown Content */
+  .prose {
+    @apply max-w-none text-foreground;
+  }
+  
+  .prose h1 {
+    @apply text-3xl font-bold tracking-tight mb-6 pb-2 border-b border-border text-primary;
+  }
+
+  .prose h2 {
+    @apply text-2xl font-semibold tracking-tight mt-10 mb-4 text-primary flex items-center;
+  }
+  
+  .prose h2::before {
+    content: '#';
+    @apply text-muted-foreground/30 mr-2 text-xl font-normal;
+  }
+
+  .prose h3 {
+    @apply text-xl font-semibold tracking-tight mt-8 mb-4 text-foreground;
+  }
+
+  .prose p {
+    @apply leading-7 [&:not(:first-child)]:mt-6 text-muted-foreground text-base;
+  }
+
+  .prose ul {
+    @apply my-6 ml-6 list-disc [&>li]:mt-2 text-muted-foreground;
+  }
+  
+  .prose ol {
+    @apply my-6 ml-6 list-decimal [&>li]:mt-2 text-muted-foreground;
+  }
+
+  .prose blockquote {
+    @apply mt-6 border-l-4 border-primary/20 pl-6 italic text-muted-foreground bg-muted/30 py-2 pr-2 rounded-r-md;
+  }
+  
+  .prose code {
+    @apply relative rounded bg-muted px-[0.3rem] py-[0.2rem] font-mono text-sm font-semibold text-foreground;
+  }
+
+  .prose pre {
+    @apply mb-4 mt-6 overflow-x-auto rounded-lg border bg-slate-950 py-4 dark:bg-slate-900 text-slate-50 p-4;
+  }
+  
+  .prose pre code {
+    @apply bg-transparent p-0 text-sm font-normal text-inherit;
+  }
+
+  .prose img {
+    @apply rounded-md border border-border shadow-sm my-8;
+  }
+  
+  .prose table {
+    @apply w-full my-6 border-collapse text-sm;
+  }
+  
+  .prose th {
+    @apply border-b border-border pb-2 text-left font-semibold text-foreground p-2 bg-muted/50;
+  }
+  
+  .prose td {
+    @apply border-b border-border p-2 text-muted-foreground;
+  }
+}
